@@ -5,7 +5,7 @@ what parameters the developer can set, and be able to provide a controllable env
 
 There are two extreme approaches to this:
 
-1. Expose all configuration variables to developers, such as disk size, broker image type, policies etc.  This will expose a lot of details to the developer, and make it very flexible. It also makes it hard to maintain for the cluster administrator.
+1. Expose all configuration variables to developers, such as disk size, broker image type, policies etc.  This will expose a lot of details to the developer, and make it very flexible. It also makes it hard to maintain for the cluster administrator, and forces us to break the format once we need to modify or add changes to the addressing config.
 2. Expose only a single variable, flavor, that can be changed by the application developer, and allow the cluster administrator to define the meaning of that variable. This allows the cluster administrator to have full control over the environment. The downside is that the developer is restricted by what the cluster administrator allows.
 
 The ideal design lies somewhere in between these two extremes. The plan is to start out from the
@@ -15,7 +15,7 @@ arise.
 To achieve this, application configuration is kept along with the addressing configuration, while we
 define a new 'flavor' configuration that defines the set of flavors that are supported by the
 service. The term flavor may be replaced by something more descriptive, and once we identify the
-standardized configuration typesexpose, we can expose more concrete names.
+standardized configuration types, we can expose more concrete names.
 
 ### Addressing config
 
@@ -37,22 +37,35 @@ standardized configuration typesexpose, we can expose more concrete names.
 
 The flavor configuration would allow the cluster administrator to group configuration flavors that
 is supported on the openshift instance. The format of this config can be changed once we see what
-needs to be supported and if we need to decouple concepts like resource limits. 
+needs to be supported and if we need to decouple concepts like resource limits. ImageStreams should
+also be used in place of regular docker images.
 
     {
         "vanilla": {
-            "imageStream": "artemis",
-            "storageCapacity": "10gb",
+            "brokerImage": "enmasseproject/artemis:latest",
+            "routerImage": "gordons/qdrouter:v9",
+            "storage": {
+                "size": "10gb",
+                "directory": "/var/run/artemis"
+            },
             "shared": true
         },
         "chili": {
-            "imageStream": "artemis",
-            "storageCapacity": "5gb",
+            "brokerImage": "enmasseproject/artemis:latest",
+            "routerImage": "gordons/qdrouter:v9",
+            "storage": {
+                "size": "4gb",
+                "directory": "/var/run/artemis"
+            },
             "shared": false
         },
         "caramel": {
-            "imageStream": "activemq",
-            "storageCapacity": "5gb",
+            "brokerImage": "enmasseproject/activemq:latest",
+            "routerImage": "gordons/qdrouter:v9",
+            "storage": {
+                "size": "10gb",
+                "directory": "/var/lib/activemq"
+            },
             "shared": true
         }
     }
