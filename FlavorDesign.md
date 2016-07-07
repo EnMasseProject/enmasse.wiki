@@ -42,29 +42,43 @@ also be used in place of regular docker images.
 
     {
         "vanilla": {
-            "brokerImage": "enmasseproject/artemis:latest",
-            "routerImage": "gordons/qdrouter:v9",
-            "storage": {
-                "size": "10gb",
-                "directory": "/var/run/artemis"
+            "broker": {
+               "dockerImage": "enmasseproject/artemis:latest",
+                "storage": {
+                    "size": "10Gi",
+                    "directory": "/var/run/artemis"
+                }
+            },
+            "router": {
+                "dockerImage": "gordons/qdrouter:v9"
             },
             "shared": true
         },
         "chili": {
-            "brokerImage": "enmasseproject/artemis:latest",
-            "routerImage": "gordons/qdrouter:v9",
-            "storage": {
-                "size": "4gb",
-                "directory": "/var/run/artemis"
+            "broker": {
+               "dockerImage": "enmasseproject/artemis:latest",
+                "storage": {
+                    "size": "4Gi",
+                    "directory": "/var/run/artemis"
+                }
+            },
+            "router": {
+                "dockerImage": "gordons/qdrouter:v9",
+                "certPath": "/etc/qpid-dispatch/ssl",
+                "certSecretName": "qdrouterd-certs"
             },
             "shared": false
         },
         "caramel": {
-            "brokerImage": "enmasseproject/activemq:latest",
-            "routerImage": "gordons/qdrouter:v9",
-            "storage": {
-                "size": "10gb",
-                "directory": "/var/lib/activemq"
+            "broker": {
+               "dockerImage": "enmasseproject/activemq:latest",
+                "storage": {
+                    "size": "10Gi",
+                    "directory": "/var/lib/activemq"
+                }
+            },
+            "router": {
+                "dockerImage": "gordons/qdrouter:v9"
             },
             "shared": true
         }
