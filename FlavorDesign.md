@@ -43,10 +43,10 @@ also be used in place of regular docker images.
     {
         "vanilla": {
             "broker": {
-               "dockerImage": "enmasseproject/artemis:latest",
+                "dockerImage": "enmasseproject/artemis:latest",
                 "storage": {
-                    "size": "10Gi",
-                    "directory": "/var/run/artemis"
+                    "type": "emptyDir",
+                    "mountPath": "/var/run/artemis"
                 }
             },
             "router": {
@@ -58,8 +58,9 @@ also be used in place of regular docker images.
             "broker": {
                "dockerImage": "enmasseproject/artemis:latest",
                 "storage": {
-                    "size": "4Gi",
-                    "directory": "/var/run/artemis"
+                    "type": "persistentVolumeClaim",
+                    "size": "10Gi",
+                    "mountPath": "/var/run/artemis"
                 }
             },
             "router": {
@@ -73,8 +74,9 @@ also be used in place of regular docker images.
             "broker": {
                "dockerImage": "enmasseproject/activemq:latest",
                 "storage": {
+                    "type": "persistentVolumeClaim",
                     "size": "10Gi",
-                    "directory": "/var/lib/activemq"
+                    "mountPath": "/var/lib/activemq"
                 }
             },
             "router": {
