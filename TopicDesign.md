@@ -23,5 +23,27 @@ and scale-down. Therefore, option 2 is what will be used by EnMasse.
 
 ## Topic Manager
 
-The topic manager component is responsible for tracking subscriptions to topics so that multiple
-brokers can be used.
+NOTE: This section is in progress, and will probably change rapidly as we flesh out the design.
+
+The topic manager component is responsible for tracking addresses that have multicast (topic) semantics, and ensure that any message produced is sent to all subscriptions. Some alternative approaches:
+
+### Alternative 1 - broker co-located subscriber
+
+In this design, the topic manager acts as a subscriber on the local broker. It keeps a list
+of all brokers in the cluster. Once it receives a new message, it publishes it to all the other
+brokers in the cluster. Subscribers connected to other brokers will then receive the same message.
+To avoid an infinite loop of messages going between two nodes, the message would have to be annotated with a
+forwarded flag.
+
+### Alternative 2 - broker co-located 'router'
+
+In this design, a the topic manager is a simplified router (not the dispatch router) that runs as the main endpoint
+in the broker pod. The topic manager will keep a list of all brokers in the cluster, and forward any
+incoming message to all brokers.
+
+### Alternative 3 - qpid dispatch supporting topics
+
+In this design, the topic manager is part of qpid dispatch router, and works like alternative 2 and
+sends any published message to all brokers on a given topic.
+
+### Alternative X
