@@ -15,7 +15,7 @@ design based on this alternative.
 
 Artemis supports discovery of peer servers using UDP multicast or JGroups. Since we have no control
 over IP addresses in EnMasse, and since not all brokers will belong to the same cluster, it cannot
-be used. JGroups is a way toolkit for creating and connecting clusters, and should be considered for
+be used. What about with [KUBE-PING](https://github.com/jgroups-extras/jgroups-kubernetes)? JGroups is a way toolkit for creating and connecting clusters, and should be considered for
 use in EnMasse.
 
 The alternatives for Artemis seem to be:
