@@ -37,9 +37,8 @@ forwarded flag.
 
 ### Alternative 2 - broker co-located 'router'
 
-In this design, a the topic manager is a simplified router (not the dispatch router) that runs as the main endpoint
-in the broker pod. The topic manager will keep a list of all brokers in the cluster, and forward any
-incoming message to all brokers.
+In this design, a the topic manager is a router (dispatch router if applicable) that runs as the main endpoint
+in the broker pod. The topic manager will forward any incoming message to all brokers it knows about.
 
 ### Alternative 3 - qpid dispatch supporting topics
 
