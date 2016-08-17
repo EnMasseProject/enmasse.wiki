@@ -1,43 +1,33 @@
+This document describes the design for topics in EnMasse.
 
-This document describes the design for supporting topics in EnMasse.
+# Overview
 
+In EnMasse, a multicast address will create an isolated cluster for a topic. Supporting topics in EnMasse is simple with 1 broker. When multiple brokers are needed, some form of sharding needs to be in place.
 
-## Overview
+The current design rely on two components:
 
-Supporting topics in EnMasse is
-simple when only 1 broker is used. When multiple brokers are needed, some form of sharding needs to
-be in place. There are multiple choices on how to support this:
+   1. A component responsible for tracking durable subscriptions
+   2. A component forwarding messages between brokers in a cluster to ensure messages arrive at all subscribers
 
-   1. Use cluster feature already supported by Artemis. This is probably the simplest and quickest approach. The downside is that clustering will increase the broker complexity and will not solve other issues like durable subscriptions.
+The clustering feature of artemis was considered as a way to support topics, but it would complicate the broker setup and not handle durable subscriptions in a generic way. A long term design for topics should be independent of the broker implementation.
 
-   2. Add support to the dispatch router or a separate component to manage topics across multiple
-      brokers. The advantage of this approach is that other broker implementations would get support for
-      topics without too much hassle. We also need to handle durable subscriptions and scale down
-      outside of the broker. On the downside, this approach would likely end up us reimplementing much of the logic already existing in i.e. Artemis. or Kafa.
+## Message forwarding
 
-After exploring option 1 in detail, we found that using jgroups with kubernetes support would allow
-us to support topics, but that we would still need some external component to handle durable subscriptions
-and scale-down. Therefore, option 2 is what will be used by EnMasse.
+The current way of forwarding messages is using a 'core bridge' in Artemis. A core bridge allows us to forward messages for a given address to multiple other brokers.
 
-## Broker configuration
+To avoid a loopback effect, the bridge is configured with a custom transformer that adds a property to signal that the message was forwarded, and a filter that filters messages that are forwarded. 
 
+To forward a message to all other brokers, a broker needs to know their hosts. Since there are no static hosts in openshift, the hosts must be discovered using openshift mechanisms. Artemis supports doing discovery of hosts using jgroups. Jgroups in turn support discovering hosts using a plugin called jgroups-kubernetes. By configuring the bridge to discover groups using jgroups and configuring jgroups correctly, brokers can discover other hosts in the cluster that it should forward messages to.
 
-### Alternative 1 - broker co-located subscriber
+### Alternatives
 
-In this design, the topic manager acts as a subscriber on the local broker. It keeps a list
-of all brokers in the cluster. Once it receives a new message, it publishes it to all the other
-brokers in the cluster. Subscribers connected to other brokers will then receive the same message.
-To avoid an infinite loop of messages going between two nodes, the message would have to be annotated with a
-forwarded flag.
+An alternative to using core bridges is to either
 
-### Alternative 2 - broker co-located 'router'
+   1. Modify the qpid dispatch router to support discovery of brokers and become topic aware.
+   2. Create another component capable of forwarding messages to other brokers outside of artemis.
 
-In this design, a the topic manager is a router (dispatch router if applicable) that runs as the main endpoint
-in the broker pod. The topic manager will forward any incoming message to all brokers it knows about. The router would not be part of the global router network, and act only as a router for the 'sub-network'. Durable subscriptions would be handled amongst the network of topic managers for a given cluster.
+One of these alternatives might be implemented once we need a generic way of supporting topics.
 
-### Alternative 3 - qpid dispatch supporting topics
+## Subscription management
 
-In this design, the topic manager is part of qpid dispatch router, and works like alternative 2 and
-sends any published message to all brokers on a given topic.
-
-### Alternative X
+TODO
