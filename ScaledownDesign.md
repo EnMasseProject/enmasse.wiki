@@ -1,15 +1,33 @@
 This page documents the scale down of brokers.
 
-## Scale down of queues
+# Overview
 
-   * Set terminationGracePeriodSeconds to a higher number to catch most normal cases (maybe 30s, the default, is enough for now).
+Openshift supports scaling the number of replicas in a broker cluster. Scaling up will simply create more brokers for an address. Scaling down requires messages (and for topics, subscriptions) stored on a broker to be migrated to a different broker.
 
-   * Create an agent that monitors the sets of brokers. Once one is marked for deletion, it immediately connects to it, receives all messages, and pushes them to a different broker in the cluster. An alternative is to create a program that is run in the preStop hook, that connects to the local broker and sends the messages to other brokers (found by asking api server). I think the latter have some advantages of being more isolated for each broker cluster, and also doesn't have to exist all the time like the agent.
+The general design to migrate resources from a broker to another is
 
-   * Modify the startup script of the broker so that it can catch SIGTERM so that the broker does not shut down immediately.
+   1. Block initial SIGTERM sent by openshift to the broker container so that it has time to migrate resources
+   2. Provide a preStop hook that migrates the appropriate resources to another broker. This hook will be different for queues and topics
 
-   * Allow router to be stopped by SIGTERM, effectively cutting of traffic to the broker. When design changes so that broker connects to routers, need something that tells broker to remove the connection.
+## Blocking SIGTERM
 
-### References
+Blocking SIGTERM is achieved by launching the broker using a specialized program that masks SIGTERM. Once terminationGracePeriodSeconds seconds has passed (specified at pod creating time), SIGKILL is sent. The grace period may be set by default to a high value that covers most use cases. We can also make this configurable.
+
+
+## preStop hook - queues
+
+For queues, the preStop hook connects to the messaging service as a sender, and to the local broker as a receiver. The hook then forwards all messages from the receiver to the sender. In addition, the hook connects to the local broker management port to check if the queue is empty. Once the queue is empty, it signals the broker to shut down.
+
+## preStop hook - topics
+
+TODO
+
+### Alternatives
+
+One alternative to the preStop hook is to create an agent that monitors the sets of brokers. Once one is marked for deletion, it immediately connects to it, receives all messages, and pushes them to a different broker in the cluster. This design has not been explored further as the preStop hook seems to be designed for our use case.
+
+
+
+# References
 
 http://kubernetes.io/docs/user-guide/pods/index#termination-of-pods
