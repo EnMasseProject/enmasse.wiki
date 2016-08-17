@@ -47,7 +47,11 @@ also be used in place of regular docker images.
                 "storage": {
                     "type": "emptyDir",
                     "mountPath": "/var/run/artemis"
-                }
+                },
+                "ports": {
+                    "amqp": 5672
+                },
+                "shutdownHook": "/artemis-shutdown-hook/bin/artemis-shutdown-hook"
             },
             "router": {
                 "dockerImage": "gordons/qdrouter:v9"
