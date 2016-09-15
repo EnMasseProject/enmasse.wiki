@@ -35,57 +35,19 @@ standardized configuration types, we can expose more concrete names.
 
 ### Flavor config
 
-The flavor configuration would allow the cluster administrator to group configuration flavors that
-is supported on the openshift instance. The format of this config can be changed once we see what
-needs to be supported and if we need to decouple concepts like resource limits. ImageStreams should
-also be used in place of regular docker images.
+The flavor configuration would allow the cluster administrator to create configuration flavors that is supported on the openshift instance. The cluster administrator is responsible for creating the supported templates (though EnMasse will provide some default templates to use), and  the supported flavor. A flavor is a specific set of configuration parameters for a given template. The flavor config format is shown below. The templateParameters can vary depending on the templateName. The supported parameters can be found by looking at the template definition. 
 
     {
         "vanilla": {
-            "broker": {
-                "dockerImage": "enmasseproject/artemis:latest",
-                "storage": {
-                    "type": "emptyDir",
-                    "mountPath": "/var/run/artemis"
-                },
-                "ports": {
-                    "amqp": 5672
-                },
-                "shutdownHook": "/artemis-shutdown-hook/bin/artemis-shutdown-hook"
-            },
-            "router": {
-                "dockerImage": "gordons/qdrouter:v9"
-            },
-            "shared": true
+            "templateName": "queue-inmemory",
+            "templateParameters": {
+                "BROKER_IMAGE": "mybroker:latest"
+            }
         },
         "chili": {
-            "broker": {
-               "dockerImage": "enmasseproject/artemis:latest",
-                "storage": {
-                    "type": "persistentVolumeClaim",
-                    "size": "10Gi",
-                    "mountPath": "/var/run/artemis"
-                }
-            },
-            "router": {
-                "dockerImage": "gordons/qdrouter:v9",
-                "certPath": "/etc/qpid-dispatch/ssl",
-                "certSecretName": "qdrouterd-certs"
-            },
-            "shared": false
-        },
-        "caramel": {
-            "broker": {
-               "dockerImage": "enmasseproject/activemq:latest",
-                "storage": {
-                    "type": "persistentVolumeClaim",
-                    "size": "10Gi",
-                    "mountPath": "/var/lib/activemq"
-                }
-            },
-            "router": {
-                "dockerImage": "gordons/qdrouter:v9"
-            },
-            "shared": true
+            "templateName": "queue-persisted",
+            "tempalteParameters": {
+                "STORAGE_CAPACITY": "8Gi"
+            }
         }
     }

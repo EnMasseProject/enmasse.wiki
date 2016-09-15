@@ -26,6 +26,10 @@ TODO
 
 One alternative to the preStop hook is to create an agent that monitors the sets of brokers. Once one is marked for deletion, it immediately connects to it, receives all messages, and pushes them to a different broker in the cluster. This design has not been explored further as the preStop hook seems to be designed for our use case.
 
+Another alternative is that on scale down, a backup broker will drain the messages stored on the
+persisted volume and forward them to another broker. This will only take care of stored messages, so
+it would have to be used in combination with a preStop hook.
+
 
 
 # References
